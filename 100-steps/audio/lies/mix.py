@@ -58,7 +58,7 @@ for c in (0,1): fx[:,c]+=.16*conv(fx[:,c],h[c]/np.sqrt((h[c]**2).sum()))
 tt=np.arange(N)/SR; gate=np.interp(tt,[0,27.12,27.2,33.38,33.45,35.04,35.05,45],[1,1,1,1,0,0,1,1]); fx*=gate[:,None]
 vo=np.zeros(N)
 for l in json.load(open('src/lies/vo.json')):
-    a,sr=sfile.read(f"{VO}/{l['id']}.wav"); a=filt(resample_poly(a,SR,sr),80,'high'); a=a+.25*filt(a,3200,'high'); a/=np.sqrt((a[np.abs(a)>.02]**2).mean()); a=np.tanh(a*.17*1.5)/1.5; i=int(l['at']*SR); a=a[:N-i]; vo[i:i+len(a)]+=a; duck[max(0,i-3000):i+len(a)+3000]=.42
+    a,sr=sfile.read(f"{VO}/{l['id']}.wav"); a=filt(resample_poly(a,SR,sr),50 if l['id'] in ('h1','s1','s2','s3') else 80,'high'); a=a+.25*filt(a,3200,'high'); a/=np.sqrt((a[np.abs(a)>.02]**2).mean()); a=np.tanh(a*.17*1.5)/1.5; i=int(l['at']*SR); a=a[:N-i]; vo[i:i+len(a)]+=a; duck[max(0,i-3000):i+len(a)+3000]=.42
 k=int(.09*SR); duck=np.convolve(duck,np.ones(k)/k,'same'); r=filt(noise(.35),[300,5000],'band')*np.exp(-T(.35)*16); r/=np.sqrt((r**2).sum()); vos=np.stack([vo+.05*conv(vo,r),vo+.05*conv(vo,np.roll(r,170))],1)
 m,_=sfile.read(W+'/score.wav'); m=np.vstack([m,np.zeros((max(0,N-len(m)),2))])[:N]
 e=np.sqrt(np.maximum(np.convolve((m**2).mean(1)[::480],np.ones(150)/150,'same'),1e-9)); m*=np.interp(np.arange(N),np.arange(len(e))*480,np.clip((.16/e)**.8,0,14))[:,None]; m/=np.percentile(np.abs(m),99.8)

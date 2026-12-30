@@ -2,7 +2,7 @@
  {
   "id": "h1",
   "at": 0.12,
-  "d": 1.258,
+  "d": 1.26,
   "words": "Mom, I don't love you.",
   "hot": [
    "don't",
@@ -69,7 +69,7 @@
  {
   "id": "s1",
   "at": 18.0,
-  "d": 0.968,
+  "d": 0.97,
   "words": "I hate pizza!",
   "hot": [
    "pizza"
@@ -78,7 +78,7 @@
  {
   "id": "s2",
   "at": 19.6,
-  "d": 1.187,
+  "d": 1.19,
   "words": "I hate my mom's cooking!",
   "hot": [
    "cooking"
@@ -87,7 +87,7 @@
  {
   "id": "s3",
   "at": 21.35,
-  "d": 1.202,
+  "d": 1.2,
   "words": "And I hate my mustache!",
   "hot": [
    "mustache"
@@ -123,7 +123,7 @@
  {
   "id": "h1",
   "at": 33.75,
-  "d": 1.258,
+  "d": 1.26,
   "words": "Mom, I don't love you.",
   "hot": [
    "don't",
