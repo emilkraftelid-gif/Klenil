@@ -1,29 +1,36 @@
 import { Audio } from "@remotion/media";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { AbsoluteFill, Sequence, continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-import { captions } from "./engine/captions";
+import { makeCaptions } from "./engine/captions";
 import { C, H, W } from "./engine/lib";
+import { LIE_LINES, LIE_SCENES } from "./lies/timeline";
+import { lieScenes } from "./lies/scenes";
 import { bloom, scene1, scene2, scene3, scene4, scene5, scene6 } from "./engine/scenes";
-import { SCENES } from "./engine/timeline";
+import { LINES, SCENES } from "./engine/timeline";
 
-const DRAW = [scene1, scene2, scene3, scene4, scene5, scene6];
+type Draw = (c: C, t: number) => void;
+type FilmDef = { scenes: { id: string; from: number; to: number }[]; draw: Draw[]; captions: Draw; audio: string };
+const FILMS: Record<string, FilmDef> = {
+  steps: { scenes: SCENES, draw: [scene1, scene2, scene3, scene4, scene5, scene6], captions: makeCaptions(LINES, 34.4), audio: "audio" },
+  lies: { scenes: LIE_SCENES, draw: lieScenes, captions: makeCaptions(LIE_LINES, 35.6), audio: "audio/lies" },
+};
 
-const SceneCanvas: React.FC<{ index: number }> = ({ index }) => {
+const SceneCanvas: React.FC<{ film: string; index: number }> = ({ film, index }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const ref = useRef<HTMLCanvasElement>(null);
-  const t = Math.round(SCENES[index].from * fps + frame) / fps;
+  const t = Math.round(FILMS[film].scenes[index].from * fps + frame) / fps;
   useLayoutEffect(() => {
     const c = ref.current?.getContext("2d") as C | null;
     if (!c) return;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.clearRect(0, 0, W, H);
     c.save();
-    DRAW[index](c, t);
+    FILMS[film].draw[index](c, t);
     c.restore();
     bloom(c);
-    captions(c, t);
-  }, [index, t]);
+    FILMS[film].captions(c, t);
+  }, [film, index, t]);
   return <canvas ref={ref} width={W} height={H} style={{ width: "100%", height: "100%" }} />;
 };
 
@@ -37,19 +44,20 @@ const useFonts = () => {
   return ready;
 };
 
-export const Film: React.FC = () => {
+export const Film: React.FC<{ film: string }> = ({ film }) => {
+  const { scenes, audio } = FILMS[film];
   const { fps } = useVideoConfig();
   const ready = useFonts();
   return (
     <AbsoluteFill style={{ backgroundColor: "black" }}>
-      {ready && SCENES.map((s, i) => (
+      {ready && scenes.map((s, i) => (
         <Sequence key={s.id} name={s.id} from={Math.round(s.from * fps)} durationInFrames={Math.round(s.to * fps) - Math.round(s.from * fps)}>
-          <SceneCanvas index={i} />
+          <SceneCanvas film={film} index={i} />
         </Sequence>
       ))}
-      <Audio name="Narration" src={staticFile("audio/narration.wav")} />
-      <Audio name="Music" src={staticFile("audio/music.wav")} />
-      <Audio name="SFX" src={staticFile("audio/sfx.wav")} />
+      <Audio name="Narration" src={staticFile(`${audio}/narration.wav`)} />
+      <Audio name="Music" src={staticFile(`${audio}/music.wav`)} />
+      <Audio name="SFX" src={staticFile(`${audio}/sfx.wav`)} />
     </AbsoluteFill>
   );
 };

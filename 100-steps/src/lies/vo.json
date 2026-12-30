@@ -1,0 +1,152 @@
+[
+ {
+  "id": "h1",
+  "at": 0.12,
+  "d": 1.258,
+  "words": "Mom, I don't love you.",
+  "hot": [
+   "don't",
+   "love"
+  ]
+ },
+ {
+  "id": "n1",
+  "at": 2.0,
+  "d": 1.248,
+  "words": "But why was she smiling?",
+  "hot": [
+   "smiling"
+  ]
+ },
+ {
+  "id": "n2",
+  "at": 4.1,
+  "d": 2.097,
+  "words": "In this world, every lie makes you shorter.",
+  "hot": [
+   "shorter"
+  ]
+ },
+ {
+  "id": "n2b",
+  "at": 6.3,
+  "d": 2.107,
+  "words": "And the bigger the lie, the smaller you become.",
+  "hot": [
+   "bigger",
+   "smaller"
+  ]
+ },
+ {
+  "id": "n3",
+  "at": 8.5,
+  "d": 1.647,
+  "words": "You've never told a single lie.",
+  "hot": [
+   "never"
+  ]
+ },
+ {
+  "id": "n3b",
+  "at": 10.25,
+  "d": 0.981,
+  "words": "Until today.",
+  "hot": [
+   "today"
+  ]
+ },
+ {
+  "id": "n4",
+  "at": 13.75,
+  "d": 3.525,
+  "words": "The only button that could save your mom was behind a hole just one centimeter wide.",
+  "hot": [
+   "mom",
+   "one",
+   "centimeter"
+  ]
+ },
+ {
+  "id": "s1",
+  "at": 18.0,
+  "d": 0.968,
+  "words": "I hate pizza!",
+  "hot": [
+   "pizza"
+  ]
+ },
+ {
+  "id": "s2",
+  "at": 19.6,
+  "d": 1.187,
+  "words": "I hate my mom's cooking!",
+  "hot": [
+   "cooking"
+  ]
+ },
+ {
+  "id": "s3",
+  "at": 21.35,
+  "d": 1.202,
+  "words": "And I hate my mustache!",
+  "hot": [
+   "mustache"
+  ]
+ },
+ {
+  "id": "n5",
+  "at": 23.22,
+  "d": 2.417,
+  "words": "Even after three lies, you still couldn't fit.",
+  "hot": [
+   "couldn't"
+  ]
+ },
+ {
+  "id": "m1",
+  "at": 27.5,
+  "d": 1.955,
+  "words": "It's okay, sweetheart. I love you.",
+  "hot": [
+   "love"
+  ]
+ },
+ {
+  "id": "n6",
+  "at": 29.75,
+  "d": 3.46,
+  "words": "That's when you realized there was one lie bigger than anything else.",
+  "hot": [
+   "bigger"
+  ]
+ },
+ {
+  "id": "h1",
+  "at": 33.75,
+  "d": 1.258,
+  "words": "Mom, I don't love you.",
+  "hot": [
+   "don't",
+   "love"
+  ]
+ },
+ {
+  "id": "m2",
+  "at": 39.2,
+  "d": 1.029,
+  "words": "I love you too.",
+  "hot": [
+   "love"
+  ]
+ },
+ {
+  "id": "n7",
+  "at": 40.45,
+  "d": 3.685,
+  "words": "She knew it was a lie, because she'd never seen anyone shrink that much.",
+  "hot": [
+   "lie",
+   "shrink"
+  ]
+ }
+]

@@ -102,6 +102,19 @@ export const streetBlur = (c: C, blur = 14, ox = 0, oy = 0, z = 1.5) => {
   c.save(); c.translate(W / 2 + ox, H / 2 + oy); c.scale(z, z); c.drawImage(cv, -W / 2, -H / 2); c.restore();
 };
 
+/** Same street under a red robot-invasion sky */
+const evilCv = () => cached("evil", W + 600, H + 600, (k) => {
+  const src = cached("streetEvilSrc", W + 600, H + 600, (q) => { q.translate(300, 300); drawStreet(q); });
+  k.filter = "saturate(.75) brightness(.55) contrast(1.2)"; k.drawImage(src, 0, 0); k.filter = "none";
+  k.globalCompositeOperation = "soft-light"; k.fillStyle = lg(k, 0, 0, 0, H + 600, [[0, "#ff0018"], [0.5, "#ff2a20"], [1, "#3a0a50"]]); k.fillRect(0, 0, W + 600, H + 600);
+  k.globalCompositeOperation = "source-over"; k.fillStyle = lg(k, 0, 0, 0, 1100, [[0, "rgba(28,0,30,.75)"], [1, "rgba(120,0,20,0)"]]); k.fillRect(0, 0, W + 600, 1100);
+});
+export const streetEvil = (c: C) => c.drawImage(evilCv(), -300, -300);
+export const evilBlur = (c: C, z = 1.5, ox = 0, oy = 0) => {
+  const cv = cached("evilB", W, H, (k) => { k.filter = "blur(15px)"; k.drawImage(evilCv(), -360, -360); });
+  c.save(); c.translate(W / 2 + ox, H / 2 + oy); c.scale(z, z); c.drawImage(cv, -W / 2, -H / 2); c.restore();
+};
+
 /** ---------- side-on street with parallax ---------- */
 type Pal = { sky: [number, string][]; far: string; mid: string; tint: string; ta: number; sun: string; night: boolean; road: string; walk: string };
 export const PAL: Record<string, Pal> = {
