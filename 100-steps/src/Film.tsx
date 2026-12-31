@@ -7,6 +7,9 @@ import { LIE_LINES, LIE_SCENES } from "./lies/timeline";
 import { lieScenes } from "./lies/scenes";
 import { bloom, scene1, scene2, scene3, scene4, scene5, scene6 } from "./engine/scenes";
 import { LINES, SCENES } from "./engine/timeline";
+import { rejectScenes } from "./reject/scenes";
+import { REJECT_SCENES } from "./reject/timeline";
+import { rejectCaptions } from "./reject/ui";
 import { subScenes } from "./subs/scenes";
 import { SUB_SCENES } from "./subs/timeline";
 
@@ -16,6 +19,7 @@ const FILMS: Record<string, FilmDef> = {
   steps: { scenes: SCENES, draw: [scene1, scene2, scene3, scene4, scene5, scene6], captions: makeCaptions(LINES, 34.4), audio: "audio" },
   // this film draws its own subtitles: they are props the hero can grab
   subs: { scenes: SUB_SCENES, draw: subScenes, captions: () => undefined, audio: "audio/subs" },
+  reject: { scenes: REJECT_SCENES, draw: rejectScenes, captions: rejectCaptions, audio: "audio/reject" },
   lies: { scenes: LIE_SCENES, draw: lieScenes, captions: makeCaptions(LIE_LINES, 35.6), audio: "audio/lies" },
 };
 

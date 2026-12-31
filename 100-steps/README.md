@@ -5,6 +5,7 @@ Vertical shorts (1080x1920), drawn in code with Remotion.
 - `HundredSteps`: What If You Could Only Take 100 Steps a Day?
 - `EveryLie`: What If Every Lie Made You Shorter? (StacheMan; `src/lies/`, `audio/lies/`)
 - `ControlSubtitles`: What If You Could Control the Subtitles? (StacheMan, 43 s, 60 fps, seamless loop; `src/subs/`, `audio/subs/`)
+- `EveryRejection`: What If Every Rejection Doubled Your Money? (StacheMan with crown and cape, 40 s, 60 fps, seamless loop; `src/reject/`, `audio/reject/`)
 
 First film and shared engine:
 
@@ -31,3 +32,5 @@ python audio/subs/music.py work_dir soundfont.sf2     # score
 python audio/subs/mix.py work_dir                     # stems -> public/audio/subs
 ./audio/master.sh raw.mp4 out/control-the-subtitles.mp4 public/audio/subs
 ```
+
+For `EveryRejection`, run the same steps with the scripts in `audio/reject/` and the stems in `public/audio/reject`. StacheMan's crown, cape and chicken costume are switches on `hero()` in `src/reject/cast.ts`.

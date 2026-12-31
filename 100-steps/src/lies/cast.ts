@@ -1,5 +1,6 @@
 import { C, TAU, ell, glow, lg, poly, rg, rnd, rr } from "../engine/lib";
 import { Pose, joints } from "../engine/rig";
+export type Joints = ReturnType<typeof joints>;
 
 /** StacheMan + cast, modelled on the channel logo: merged oval eyes, solid black pupils, lavender shade, cream outline. */
 export type Mood = {
@@ -7,7 +8,9 @@ export type Mood = {
   mouth?: "grin" | "smile" | "sad" | "o" | "scream" | "grit" | "flat" | "wobble" | "kiss"; mo?: number;
   tears?: number; sweat?: number; droop?: number; twirl?: number; blush?: number; t?: number; glint?: string;
 };
-export type Cast = { kind: "stache" | "mom" | "npc"; line?: string; hat?: string; shirt?: string; shoes?: string; buff?: number; onHead?: (c: C) => void; onChest?: (c: C) => void; noShadow?: boolean };
+export type Cast = { kind: "stache" | "mom" | "npc"; line?: string; hat?: string; shirt?: string; shoes?: string; buff?: number; onHead?: (c: C) => void; onChest?: (c: C) => void; noShadow?: boolean;
+  /** costume hooks: cape etc. behind the body · suit over the body · hood behind the face (g = outline growth, col = outline pass) */
+  behind?: (c: C, j: Joints, p: Pose) => void; suit?: (c: C, j: Joints, p: Pose, g: number, col?: string) => void; hood?: (c: C, g: number, col?: string) => void; sleeves?: string; legs?: string };
 const INK = "#07070c", R = 96, lerp2 = (a: number, b: number, k: number) => a + (b - a) * k;
 export const CREAM = "#fff6dc";
 
@@ -98,13 +101,16 @@ export const person = (c: C, x: number, y: number, s: number, dir: 1 | -1, p: Po
   ell(c, 8, 6, 112 * lift, 18 * lift, "rgba(8,4,26,.45)");
   c.save(); c.transform(1, 0, dir * -0.35, -0.32, 0, 6); c.globalAlpha *= 0.18; body("#0a0824", 0); ell(c, j.head[0], j.head[1], R, R, "#0a0824"); c.restore();
   }
+  k.behind?.(c, j, p);
   // cream sticker outline (as in the logo)
-  const G = 14; body(line, G); shoes(G, line); if (mom) dress(G, line); if (k.shirt) shirt(G, line); frontArm(G, line);
-  c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha); hair(G, line); ell(c, 0, 0, R + 12, R + 12, line); c.restore();
+  const G = 14; body(line, G); shoes(G, line); if (mom) dress(G, line); if (k.shirt) shirt(G, line); k.suit?.(c, j, p, G, line); frontArm(k.sleeves ? G + 22 : G, line);
+  c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha); hair(G, line); k.hood?.(c, G, line); ell(c, 0, 0, R + 12, R + 12, line); c.restore();
   if (mom) { c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha); hair(0); c.restore(); }
-  body(INK, 0); shoes(0); if (mom) dress(0); if (k.shirt) shirt(0);
-  if (!mom && !k.shirt) { c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 5; c.beginPath(); c.moveTo(j.neck[0] - 14, j.neck[1] + 34); c.lineTo(-13, j.hy - 10); c.stroke(); }
-  c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha);
+  body(INK, 0); if (k.legs) for (const L of [j.B, j.F]) { const h = hx(L); st([[h, j.hy], [L.k[0] + h, L.k[1] + j.hy], [L.f[0] + h, L.f[1] + j.hy]], LW - 13, k.legs); }
+  if (k.sleeves) { st([sB, j.aB.e, j.aB.h], LW + 22, INK); st([sB, j.aB.e, j.aB.h], LW + 8, k.sleeves); }
+  shoes(0); if (mom) dress(0); if (k.shirt) shirt(0); k.suit?.(c, j, p, 0);
+  if (!mom && !k.shirt && !k.suit) { c.strokeStyle = "rgba(255,255,255,.16)"; c.lineWidth = 5; c.beginPath(); c.moveTo(j.neck[0] - 14, j.neck[1] + 34); c.lineTo(-13, j.hy - 10); c.stroke(); }
+  c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha); k.hood?.(c, 0);
   ell(c, 0, 0, R, R, "#fff"); c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip(); c.fillStyle = "#cfc9f4"; c.fillRect(-R, -R, R * 2, R * 2); ell(c, 14, -10, R * 0.96, R * 0.95, "#fff"); c.restore();
   if (mom) { c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip(); c.beginPath(); c.moveTo(-110, 30); c.quadraticCurveTo(-84, -30, -52, -62); c.quadraticCurveTo(0, -84, 108, -42); c.lineTo(108, -120); c.lineTo(-120, -120); c.closePath(); c.fillStyle = "#8a4a2b"; c.fill(); c.lineWidth = 6; c.strokeStyle = INK; c.stroke(); c.lineWidth = 6; c.strokeStyle = "#c07a4c"; c.beginPath(); c.moveTo(-60, -76); c.quadraticCurveTo(-10, -96, 50, -78); c.stroke(); c.restore(); }
   ell(c, 0, 0, R, R, undefined, INK, 11);
@@ -114,7 +120,7 @@ export const person = (c: C, x: number, y: number, s: number, dir: 1 | -1, p: Po
   if (bf || k.onChest) { c.save(); c.translate(j.neck[0], j.neck[1]); c.rotate(p.lean); if (bf > 0.3) { c.globalAlpha *= bf; c.strokeStyle = "#6f68b4"; c.lineCap = "round"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 26); c.lineTo(0, 128); c.moveTo(-48, 44); c.quadraticCurveTo(-26, 66, -2, 52); c.moveTo(48, 44); c.quadraticCurveTo(26, 66, 2, 52); for (const y of [82, 106]) { c.moveTo(-22, y); c.lineTo(22, y); } c.stroke(); } c.globalAlpha = 1; k.onChest?.(c); c.restore(); }
   if (held) held(j.aF.h);
   if (k.shirt) { st([j.sh, j.aF.e], LW + 10, INK); st([j.sh, j.aF.e], LW - 2, k.shirt); }
-  if (mom) { frontArm(0, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW + 12, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW, "#a86bff"); } else if (k.shirt) { st([j.aF.e, j.aF.h], LW * 0.84, INK); ell(c, j.aF.h[0], j.aF.h[1], 23, 23, INK); } else frontArm(0, INK);
+  if (mom) { frontArm(0, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW + 12, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW, "#a86bff"); } else if (k.shirt) { st([j.aF.e, j.aF.h], LW * 0.84, INK); ell(c, j.aF.h[0], j.aF.h[1], 23, 23, INK); } else { frontArm(0, INK); if (k.sleeves) { const w: [number, number] = [lerp2(j.aF.e[0], j.aF.h[0], 0.86), lerp2(j.aF.e[1], j.aF.h[1], 0.86)]; st([sF, j.aF.e, w], LW + 22, INK); st([sF, j.aF.e, w], LW + 8, k.sleeves); } }
   c.restore();
 };
 
