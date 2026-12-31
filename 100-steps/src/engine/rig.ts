@@ -65,6 +65,13 @@ export const joints = (p: Pose) => {
   return { hy, B, F, neck, sh, aB: arm(p.aB), aF: arm(p.aF), head, ha };
 };
 
+/** Bend one arm so the hand lands on world point (tx,ty) for a figure drawn at (x,y,s,dir) */
+export const reach = (p: Pose, which: "aF" | "aB", x: number, y: number, s: number, dir: number, tx: number, ty: number, bend: 1 | -1 = 1): Pose => {
+  const { sh } = joints(p), dx = (tx - x) / (s * dir) - sh[0], dy = (ty - y) / s - sh[1], d = Math.max(20, Math.min(UA + FA - 0.5, Math.hypot(dx, dy))), base = Math.atan2(dx, dy);
+  const A = Math.acos((UA * UA + d * d - FA * FA) / (2 * UA * d)), B = Math.acos((UA * UA + FA * FA - d * d) / (2 * UA * FA));
+  return { ...p, [which]: [base - bend * A, bend * (Math.PI - B)] };
+};
+
 const face = (c: C, f: Face, girl: boolean) => {
   const { open = 1, pupil = 1, lx = 0.3, ly = 0, brow = 0, browY = 0, mouth = "smile", mo = 1, tears = 0, sweat = 0, t = 0 } = f;
   const fx = 16;

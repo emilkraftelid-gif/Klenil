@@ -7,11 +7,15 @@ import { LIE_LINES, LIE_SCENES } from "./lies/timeline";
 import { lieScenes } from "./lies/scenes";
 import { bloom, scene1, scene2, scene3, scene4, scene5, scene6 } from "./engine/scenes";
 import { LINES, SCENES } from "./engine/timeline";
+import { subScenes } from "./subs/scenes";
+import { SUB_SCENES } from "./subs/timeline";
 
 type Draw = (c: C, t: number) => void;
 type FilmDef = { scenes: { id: string; from: number; to: number }[]; draw: Draw[]; captions: Draw; audio: string };
 const FILMS: Record<string, FilmDef> = {
   steps: { scenes: SCENES, draw: [scene1, scene2, scene3, scene4, scene5, scene6], captions: makeCaptions(LINES, 34.4), audio: "audio" },
+  // this film draws its own subtitles: they are props the hero can grab
+  subs: { scenes: SUB_SCENES, draw: subScenes, captions: () => undefined, audio: "audio/subs" },
   lies: { scenes: LIE_SCENES, draw: lieScenes, captions: makeCaptions(LIE_LINES, 35.6), audio: "audio/lies" },
 };
 

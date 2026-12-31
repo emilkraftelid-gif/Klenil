@@ -19,26 +19,43 @@ const cloud = (c: C, x: number, y: number, s: number, col: string, hi: string) =
     c.fill();
   }
 };
-const HAZE = "#ffb066";
-const drawStreet = (c: C) => {
+type SP = { haze: string; sky: [number, string][]; sun: [number, number]; sunG: [number, string][]; rays: number; clouds: string[]; far: [string, string]; ground: [number, string][]; walk: [number, string][]; shine: [number, string][]; lit: [string, string]; unlit: string; lamp: number; warm: [string, string]; end: [number, string][]; tree: string[] };
+const SUNSET: SP = {
+  haze: "#ffb066", sky: [[0, "#3b2a78"], [0.3, "#8a3f94"], [0.55, "#ea5f72"], [0.78, "#ff9a4d"], [1, "#ffe08a"]], sun: [540, 700],
+  sunG: [[0, "rgba(255,250,205,1)"], [0.13, "rgba(255,238,160,.95)"], [0.3, "rgba(255,190,90,.5)"], [1, "rgba(255,120,80,0)"]], rays: 0.13,
+  clouds: ["#b14f8f", "#ff8f86", "#8f4292", "#f47a88", "#f0766a", "#ffc37e", "#f78a5c", "#ffd98e"], far: ["#f29a62", "#d9695c"],
+  ground: [[0, "#e59a63"], [0.12, "#8c6470"], [0.4, "#564a68"], [1, "#322c4c"]], walk: [[0, "#ffcf94"], [0.25, "#d99c86"], [1, "#94748f"]],
+  shine: [[0, "rgba(255,225,140,.75)"], [0.35, "rgba(255,180,100,.24)"], [1, "rgba(255,160,90,0)"]], lit: ["#ffe28a", "#fff0c0"], unlit: "#3c4f8c", lamp: 0.75, warm: ["#2a1650", "#ffcf7a"],
+  end: [[0, "rgba(255,236,170,.85)"], [0.4, "rgba(255,190,110,.35)"], [1, "rgba(255,150,90,0)"]], tree: ["#1f5a3c", "#3f9a44", "#b6c94a"],
+};
+const DAY: SP = {
+  haze: "#c4e9ff", sky: [[0, "#0a57cf"], [0.35, "#2b93f2"], [0.7, "#7fd0ff"], [1, "#e4f8ff"]], sun: [800, 210],
+  sunG: [[0, "rgba(255,255,245,1)"], [0.1, "rgba(255,253,225,.95)"], [0.17, "rgba(255,248,200,.45)"], [1, "rgba(255,255,255,0)"]], rays: 0.1,
+  clouds: ["#bfe3fb", "#ffffff", "#b3dcf8", "#ffffff", "#d3eeff", "#ffffff", "#dcf2ff", "#ffffff"], far: ["#b5dcf5", "#8cc1ea"],
+  ground: [[0, "#c9d9e6"], [0.12, "#8d99b4"], [0.4, "#666e8e"], [1, "#444a6a"]], walk: [[0, "#fbf6ea"], [0.25, "#e8dccd"], [1, "#b9aebb"]],
+  shine: [[0, "rgba(255,255,255,.6)"], [0.35, "rgba(255,255,255,.16)"], [1, "rgba(255,255,255,0)"]], lit: ["#a8dcf8", "#dcf4ff"], unlit: "#4f8fcb", lamp: 0, warm: ["#2a1650", "#ffffff"],
+  end: [[0, "rgba(240,251,255,.85)"], [0.4, "rgba(214,240,255,.35)"], [1, "rgba(200,235,255,0)"]], tree: ["#1c6a40", "#36a84c", "#92dc54"],
+};
+const drawStreet = (c: C, p: SP = SUNSET) => {
+  const HAZE = p.haze;
   // sky
-  c.fillStyle = lg(c, 0, -200, 0, HOR + 40, [[0, "#3b2a78"], [0.3, "#8a3f94"], [0.55, "#ea5f72"], [0.78, "#ff9a4d"], [1, "#ffe08a"]]);
+  c.fillStyle = lg(c, 0, -200, 0, HOR + 40, p.sky);
   c.fillRect(-400, -500, W + 800, HOR + 560);
-  const sun = [540, 700];
-  c.fillStyle = rg(c, sun[0], sun[1], 620, [[0, "rgba(255,250,205,1)"], [0.13, "rgba(255,238,160,.95)"], [0.3, "rgba(255,190,90,.5)"], [1, "rgba(255,120,80,0)"]]);
+  const sun = p.sun;
+  c.fillStyle = rg(c, sun[0], sun[1], 620, p.sunG);
   c.fillRect(-200, 0, 1500, 1500);
-  c.save(); c.globalAlpha = 0.13; c.fillStyle = "#fff2b8";
+  c.save(); c.globalAlpha = p.rays; c.fillStyle = "#fff2b8";
   for (let i = 0; i < 14; i++) { const a = -Math.PI + (i / 13) * Math.PI, w = 0.035 + rnd(i) * 0.03; c.beginPath(); c.moveTo(sun[0], sun[1]); c.lineTo(sun[0] + Math.cos(a - w) * 1500, sun[1] + Math.sin(a - w) * 1500); c.lineTo(sun[0] + Math.cos(a + w) * 1500, sun[1] + Math.sin(a + w) * 1500); c.fill(); }
   c.restore();
-  cloud(c, 250, 250, 1.5, "#b14f8f", "#ff8f86"); cloud(c, 760, 130, 1.8, "#8f4292", "#f47a88"); cloud(c, 620, 420, 1.05, "#f0766a", "#ffc37e"); cloud(c, 380, 520, 0.8, "#f78a5c", "#ffd98e");
+  const q8 = p.clouds; cloud(c, 250, 250, 1.5, q8[0], q8[1]); cloud(c, 760, 130, 1.8, q8[2], q8[3]); cloud(c, 620, 420, 1.05, q8[4], q8[5]); cloud(c, 380, 520, 0.8, q8[6], q8[7]);
   // distant skyline
-  for (let l = 0; l < 2; l++) for (let i = 0; i < 16; i++) { const w = 30 + rnd(i + l * 40) * 34, h = 60 + rnd(i * 3 + l * 9) * (170 - l * 60), x = 330 + i * 27; c.fillStyle = l ? "#d9695c" : "#f29a62"; c.fillRect(x, HOR - h, w, h + 4); }
+  for (let l = 0; l < 2; l++) for (let i = 0; i < 16; i++) { const w = 30 + rnd(i + l * 40) * 34, h = 60 + rnd(i * 3 + l * 9) * (170 - l * 60), x = 330 + i * 27; c.fillStyle = p.far[l]; c.fillRect(x, HOR - h, w, h + 4); }
   // ground
-  c.fillStyle = lg(c, 0, HOR, 0, H, [[0, "#e59a63"], [0.12, "#8c6470"], [0.4, "#564a68"], [1, "#322c4c"]]);
+  c.fillStyle = lg(c, 0, HOR, 0, H, p.ground);
   c.fillRect(-400, HOR, W + 800, H);
   // sidewalks + curbs
   for (const s of [-1, 1]) {
-    poly(c, [P(s * 700, 0, 30), P(s * 430, 0, 30), P(s * 430, 0, 0.3), P(s * 700, 0, 0.3)], lg(c, 0, HOR, 0, 1700, [[0, "#ffcf94"], [0.25, "#d99c86"], [1, "#94748f"]]));
+    poly(c, [P(s * 700, 0, 30), P(s * 430, 0, 30), P(s * 430, 0, 0.3), P(s * 700, 0, 0.3)], lg(c, 0, HOR, 0, 1700, p.walk));
     poly(c, [P(s * 430, 0, 30), P(s * 414, -10, 30), P(s * 414, -10, 0.3), P(s * 430, 0, 0.3)], "#5b4768");
     c.strokeStyle = "rgba(80,45,90,.45)"; c.lineWidth = 3;
     for (let z = 0.4; z < 12; z *= 1.16) { const a = P(s * 430, 0, z), b = P(s * 700, 0, z); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
@@ -46,7 +63,7 @@ const drawStreet = (c: C) => {
   }
   // asphalt speckle, cracks, sun reflection
   for (let i = 0; i < 900; i++) { const z = 0.38 + rnd(i) ** 2 * 5, X = (rnd(i + 0.5) - 0.5) * 820, q = P(X, 0, z); c.fillStyle = rnd(i * 2) > 0.5 ? "rgba(255,220,190,.10)" : "rgba(20,10,40,.16)"; c.fillRect(q[0], q[1], 7 / z, 2.4 / z); }
-  c.fillStyle = lg(c, 0, HOR, 0, 1500, [[0, "rgba(255,225,140,.75)"], [0.35, "rgba(255,180,100,.24)"], [1, "rgba(255,160,90,0)"]]); poly(c, [[500, HOR], [580, HOR], [860, 1600], [220, 1600]], c.fillStyle);
+  c.fillStyle = lg(c, 0, HOR, 0, 1500, p.shine); poly(c, [[500, HOR], [580, HOR], [860, 1600], [220, 1600]], c.fillStyle);
   // centre dashes, crosswalk
   for (let z = 1.55; z < 16; z *= 1.38) poly(c, [P(-9, 0, z), P(9, 0, z), P(9, 0, z * 1.17), P(-9, 0, z * 1.17)], "#ffd23c");
   for (let i = 0; i < 9; i++) { const X = -388 + i * 90; poly(c, [P(X, 0, 1.24), P(X + 52, 0, 1.24), P(X + 52, 0, 0.8), P(X, 0, 0.8)], "rgba(255,240,226,.9)"); }
@@ -54,11 +71,11 @@ const drawStreet = (c: C) => {
   const zs = [1.02]; for (let i = 0; i < 9; i++) zs.push(zs[i] * 1.32);
   for (let i = zs.length - 2; i >= 0; i--) for (const s of [-1, 1]) {
     const id = i * 2 + (s > 0 ? 1 : 0), z0 = zs[i], z1 = zs[i + 1], X = s * 640, h = 760 + rnd(id + 3) * 620, haze = Math.min(0.82, (i / 9) * 0.95);
-    const base = mixc(FAC[id % 8], HAZE, haze), dark = mixc(mixc(FAC[id % 8], "#1b1040", 0.55), HAZE, haze * 0.8), ink = mixc(INK, HAZE, haze * 0.75), lit = mixc("#ffe28a", "#fff0c0", haze);
+    const base = mixc(FAC[id % 8], HAZE, haze), dark = mixc(mixc(FAC[id % 8], "#1b1040", 0.55), HAZE, haze * 0.8), ink = mixc(INK, HAZE, haze * 0.75), lit = mixc(p.lit[0], p.lit[1], haze);
     poly(c, [P(X, 0, z0), P(X + s * 900, 0, z0), P(X + s * 900, h, z0), P(X, h, z0)], dark, ink, 5 / z0);
     const q = (u: number, y: number, dx = 0) => P(X - s * dx, y, lerp(z0, z1, u));
     const a = q(0, h), b = q(1, 0);
-    poly(c, [q(0, 0), q(1, 0), q(1, h), q(0, h)], lg(c, a[0], 0, b[0], 0, [[0, mixc(base, "#2a1650", 0.28)], [1, mixc(base, "#ffcf7a", 0.3)]]), ink, 6 / z0);
+    poly(c, [q(0, 0), q(1, 0), q(1, h), q(0, h)], lg(c, a[0], 0, b[0], 0, [[0, mixc(base, "#2a1650", 0.28)], [1, mixc(base, p.warm[1], 0.3)]]), ink, 6 / z0);
     // brick texture
     c.strokeStyle = "rgba(30,10,40,.12)"; c.lineWidth = 2; for (let y = 300; y < h; y += 26) { const m = q(0, y), n = q(1, y); c.beginPath(); c.moveTo(m[0], m[1]); c.lineTo(n[0], n[1]); c.stroke(); }
     // cornice
@@ -67,7 +84,7 @@ const drawStreet = (c: C) => {
     for (let y = 350, r = 0; y < h - 120; y += 172, r++) for (let k = 0; k < 3; k++) {
       const u0 = 0.09 + k * 0.31, u1 = u0 + 0.19, on = rnd(id * 31 + r * 7 + k) > 0.38;
       poly(c, [q(u0 - 0.02, y - 12), q(u1 + 0.02, y - 12), q(u1 + 0.02, y + 118), q(u0 - 0.02, y + 118)], mixc(base, "#fff4e0", 0.5), ink, 3 / z0);
-      poly(c, [q(u0, y), q(u1, y), q(u1, y + 106), q(u0, y + 106)], on ? lit : mixc("#3c4f8c", HAZE, haze), ink, 3 / z0);
+      poly(c, [q(u0, y), q(u1, y), q(u1, y + 106), q(u0, y + 106)], on ? lit : mixc(p.unlit, HAZE, haze), ink, 3 / z0);
       const m0 = q((u0 + u1) / 2, y), m1 = q((u0 + u1) / 2, y + 106); c.beginPath(); c.moveTo(m0[0], m0[1]); c.lineTo(m1[0], m1[1]); const m2 = q(u0, y + 56), m3 = q(u1, y + 56); c.moveTo(m2[0], m2[1]); c.lineTo(m3[0], m3[1]); c.lineWidth = 3.5 / z0; c.strokeStyle = ink; c.stroke();
       poly(c, [q(u0 - 0.03, y - 14, 16), q(u1 + 0.03, y - 14, 16), q(u1 + 0.03, y - 28, 16), q(u0 - 0.03, y - 28, 16)], mixc("#fff0dc", HAZE, haze), ink, 2.5 / z0);
     }
@@ -84,13 +101,13 @@ const drawStreet = (c: C) => {
     if (i < 7) { // lamp
       const z = z0 * 1.12, f = P(s * 470, 0, z), tp = P(s * 470, 400, z), w = 1 / z; c.strokeStyle = ink; c.lineCap = "round"; c.lineWidth = 13 * w; c.beginPath(); c.moveTo(f[0], f[1]); c.lineTo(tp[0], tp[1]); c.stroke(); c.lineWidth = 26 * w; c.beginPath(); c.moveTo(f[0], f[1]); c.lineTo(f[0], f[1] - 34 * w); c.stroke();
       c.lineWidth = 9 * w; c.beginPath(); c.moveTo(tp[0], tp[1]); c.quadraticCurveTo(tp[0], tp[1] - 46 * w, tp[0] - s * 60 * w, tp[1] - 40 * w); c.stroke();
-      const lx = tp[0] - s * 60 * w, ly = tp[1] - 22 * w; ell(c, lx, ly, 26 * w, 22 * w, "#fff6c8", ink, 5 * w); glow(c, lx, ly, 190 * w, "255,200,110", 0.75);
+      const lx = tp[0] - s * 60 * w, ly = tp[1] - 22 * w; ell(c, lx, ly, 26 * w, 22 * w, "#fff6c8", ink, 5 * w); if (p.lamp) glow(c, lx, ly, 190 * w, "255,200,110", p.lamp);
       // tree
       const z2 = z0 * 1.24, g = P(s * 500, 0, z2), v = 1 / z2; c.strokeStyle = mixc("#4a2a22", HAZE, haze); c.lineWidth = 20 * v; c.beginPath(); c.moveTo(g[0], g[1]); c.lineTo(g[0], g[1] - 210 * v); c.stroke();
-      for (const [col, o] of [["#1f5a3c", 0], ["#3f9a44", -14], ["#b6c94a", -30]] as [string, number][]) { c.fillStyle = mixc(col, HAZE, haze); c.beginPath(); for (let k = 0; k < 7; k++) { const aa = (k / 7) * TAU, r = (54 - Math.abs(o) * 0.7) * v; const tx = g[0] + Math.cos(aa) * 52 * v - s * o * v * 0.8, ty = g[1] - 275 * v + Math.sin(aa) * 50 * v + o * v; c.moveTo(tx + r, ty); c.arc(tx, ty, r, 0, TAU); } c.fill(); }
+      for (const [col, o] of [[p.tree[0], 0], [p.tree[1], -14], [p.tree[2], -30]] as [string, number][]) { c.fillStyle = mixc(col, HAZE, haze); c.beginPath(); for (let k = 0; k < 7; k++) { const aa = (k / 7) * TAU, r = (54 - Math.abs(o) * 0.7) * v; const tx = g[0] + Math.cos(aa) * 52 * v - s * o * v * 0.8, ty = g[1] - 275 * v + Math.sin(aa) * 50 * v + o * v; c.moveTo(tx + r, ty); c.arc(tx, ty, r, 0, TAU); } c.fill(); }
     }
   }
-  c.fillStyle = rg(c, 540, HOR - 40, 420, [[0, "rgba(255,236,170,.85)"], [0.4, "rgba(255,190,110,.35)"], [1, "rgba(255,150,90,0)"]]); c.fillRect(0, 200, W, 1200);
+  c.fillStyle = rg(c, 540, HOR - 40, 420, p.end); c.fillRect(0, 200, W, 1200);
 };
 export const street = (c: C) => {
   const m = 300;
@@ -113,6 +130,40 @@ export const streetEvil = (c: C) => c.drawImage(evilCv(), -300, -300);
 export const evilBlur = (c: C, z = 1.5, ox = 0, oy = 0) => {
   const cv = cached("evilB", W, H, (k) => { k.filter = "blur(15px)"; k.drawImage(evilCv(), -360, -360); });
   c.save(); c.translate(W / 2 + ox, H / 2 + oy); c.scale(z, z); c.drawImage(cv, -W / 2, -H / 2); c.restore();
+};
+
+/** Sunny daytime version, its soft-focus plate, and a storm grade of it */
+const dayCv = () => cached("streetDay", W + 600, H + 600, (k) => { k.translate(300, 300); drawStreet(k, DAY); });
+export const streetDay = (c: C) => c.drawImage(dayCv(), -300, -300);
+export const dayBlur = (c: C, z = 1.5, ox = 0, oy = 0) => {
+  const cv = cached("dayB", W, H, (k) => { k.filter = "blur(13px)"; k.drawImage(dayCv(), -360, -360); });
+  c.save(); c.translate(W / 2 + ox, H / 2 + oy); c.scale(z, z); c.drawImage(cv, -W / 2, -H / 2); c.restore();
+};
+const stormCv = () => cached("storm", W + 600, H + 600, (k) => {
+  k.filter = "saturate(.7) brightness(.42) contrast(1.15)"; k.drawImage(dayCv(), 0, 0); k.filter = "none";
+  k.globalCompositeOperation = "soft-light"; k.fillStyle = lg(k, 0, 0, 0, H + 600, [[0, "#5a10ff"], [0.45, "#c01060"], [1, "#2a0a60"]]); k.fillRect(0, 0, W + 600, H + 600);
+  k.globalCompositeOperation = "source-over"; k.fillStyle = lg(k, 0, 0, 0, 1500, [[0, "rgba(16,4,44,.96)"], [0.6, "rgba(50,6,60,.75)"], [1, "rgba(120,0,50,0)"]]); k.fillRect(0, 0, W + 600, 1500);
+});
+export const streetStorm = (c: C) => c.drawImage(stormCv(), -300, -300);
+export const stormBlur = (c: C, z = 1.5, ox = 0, oy = 0) => {
+  const cv = cached("stormB", W, H, (k) => { k.filter = "blur(13px)"; k.drawImage(stormCv(), -360, -360); });
+  c.save(); c.translate(W / 2 + ox, H / 2 + oy); c.scale(z, z); c.drawImage(cv, -W / 2, -H / 2); c.restore();
+};
+/** Worm's-eye view: towers rush up to a vanishing point in the sky */
+export const skyUp = (c: C) => {
+  const m = 300, cv = cached("skyUp", W + m * 2, H + m * 2, (k) => {
+    k.translate(m, m); const vx = 540, vy = 800, Q = (X: number, Y: number, Z: number) => [vx + X / Z, vy + Y / Z];
+    k.fillStyle = rg(k, vx, vy, 1300, [[0, "#e9faff"], [0.25, "#8fd8ff"], [0.6, "#2f9bf4"], [1, "#0c5cd0"]]); k.fillRect(-m, -m, W + m * 2, H + m * 2);
+    cloud(k, 420, 640, 1.3, "#cfeafc", "#ffffff"); cloud(k, 720, 930, 1.1, "#c3e4fb", "#ffffff"); cloud(k, 560, 1130, 0.9, "#cfeafc", "#ffffff");
+    const wall = (sx: number, a0: number, a1: number, top: number, col: string, id: number) => {
+      const X = 620 * sx, pt = (a: number, z: number) => Q(X, a, z), base = 0.42;
+      poly(k, [pt(a0, base), pt(a1, base), pt(a1, top), pt(a0, top)], lg(k, pt(0, base)[0], 0, pt(0, top)[0], 0, [[0, mixc(col, "#1b1040", 0.35)], [1, mixc(col, "#dff4ff", 0.35)]]), INK, 7);
+      const n = 4; for (let r = 0; r < 11; r++) { const z0 = base + (top - base) * (r / 11 + 0.02), z1 = base + (top - base) * (r / 11 + 0.066); if (z1 > top - 0.04) break; for (let w = 0; w < n; w++) { const u0 = lerp(a0, a1, (w + 0.2) / n), u1 = lerp(a0, a1, (w + 0.8) / n); poly(k, [pt(u0, z0), pt(u1, z0), pt(u1, z1), pt(u0, z1)], rnd(id * 9 + r * 5 + w) > 0.3 ? "#9fdcff" : "#ffffff", INK, 4); } }
+      const e = 26 * sx; poly(k, [Q(X - e, a0 - 8, top - 0.03), Q(X - e, a1 + 8, top - 0.03), Q(X - e, a1 + 8, top), Q(X - e, a0 - 8, top)], mixc(col, "#fff4dd", 0.6), INK, 5);
+    };
+    for (const sx of [-1, 1]) [[-1500, -900, 1.25], [-880, -420, 1.7], [-400, 60, 1.35], [80, 560, 1.8], [580, 1100, 1.3], [1120, 1700, 1.6]].forEach(([a, b, z], i) => wall(sx, a, b, z, FAC[(i * 3 + (sx > 0 ? 2 : 0)) % 8], i + sx * 7));
+  });
+  c.drawImage(cv, -m, -m);
 };
 
 /** ---------- side-on street with parallax ---------- */

@@ -1,9 +1,10 @@
 # Animated shorts
 
-45 s vertical shorts (1080x1920, 30 fps), drawn in code with Remotion.
+Vertical shorts (1080x1920), drawn in code with Remotion.
 
 - `HundredSteps`: What If You Could Only Take 100 Steps a Day?
 - `EveryLie`: What If Every Lie Made You Shorter? (StacheMan; `src/lies/`, `audio/lies/`)
+- `ControlSubtitles`: What If You Could Control the Subtitles? (StacheMan, 43 s, 60 fps, seamless loop; `src/subs/`, `audio/subs/`)
 
 First film and shared engine:
 
@@ -20,3 +21,13 @@ npx remotion render HundredSteps raw.mp4 --muted      # picture
 ```
 
 For `EveryLie`, render that composition and pass its stems: `./audio/master.sh raw.mp4 out/every-lie.mp4 public/audio/lies`
+
+For `ControlSubtitles`, the subtitles are physical props drawn inside the scenes (`src/subs/props.ts`). To rebuild its sound:
+
+```
+python audio/subs/narrate.py model_dir out_dir        # voices
+python audio/subs/timeline.py                         # word timing and lip-sync -> src/subs/vo.json
+python audio/subs/music.py work_dir soundfont.sf2     # score
+python audio/subs/mix.py work_dir                     # stems -> public/audio/subs
+./audio/master.sh raw.mp4 out/control-the-subtitles.mp4 public/audio/subs
+```

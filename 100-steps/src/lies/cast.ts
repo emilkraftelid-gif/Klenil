@@ -7,8 +7,8 @@ export type Mood = {
   mouth?: "grin" | "smile" | "sad" | "o" | "scream" | "grit" | "flat" | "wobble" | "kiss"; mo?: number;
   tears?: number; sweat?: number; droop?: number; twirl?: number; blush?: number; t?: number; glint?: string;
 };
-export type Cast = { kind: "stache" | "mom" | "npc"; line?: string; hat?: string; shirt?: string; shoes?: string };
-const INK = "#07070c", R = 96;
+export type Cast = { kind: "stache" | "mom" | "npc"; line?: string; hat?: string; shirt?: string; shoes?: string; buff?: number; onHead?: (c: C) => void; onChest?: (c: C) => void; noShadow?: boolean };
+const INK = "#07070c", R = 96, lerp2 = (a: number, b: number, k: number) => a + (b - a) * k;
 export const CREAM = "#fff6dc";
 
 const stacheShape = (c: C, droop: number, twirl: number) => {
@@ -69,13 +69,19 @@ export const person = (c: C, x: number, y: number, s: number, dir: 1 | -1, p: Po
   const j = joints(p), t = m.t ?? 0, mom = k.kind === "mom", LW = 38, line = k.line ?? CREAM;
   const st = (pts: [number, number][], w: number, col: string) => { c.beginPath(); pts.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.lineCap = "round"; c.lineJoin = "round"; c.lineWidth = w; c.strokeStyle = col; c.stroke(); };
   const hx = (L: unknown) => (L === j.B ? -8 : 8);
+  const bf = k.buff ?? 0;
+  const shift = (q: [number, number], k: number): [number, number] => [q[0] + k * 44 * bf, q[1] + 20 * bf], sB = shift(j.sh, -1), sF = shift(j.sh, 1);
+  if (bf) { j.aB = { e: shift(j.aB.e, -1), h: shift(j.aB.h, -1) }; j.aF = { e: shift(j.aF.e, 1), h: shift(j.aF.h, 1) }; }
+  const muscle = (a: { e: [number, number]; h: [number, number] }, o: [number, number], g: number, col: string) => { if (!bf) return; const an = Math.atan2(a.e[1] - o[1], a.e[0] - o[0]), fa = Math.atan2(a.h[1] - a.e[1], a.h[0] - a.e[0]), up = a.h[1] < a.e[1] ? 14 * bf : 0; ell(c, lerp2(o[0], a.e[0], 0.55), lerp2(o[1], a.e[1], 0.55) - up, 46 + g / 2, 15 + 24 * bf + g / 2, col, undefined, 0, an); ell(c, lerp2(a.e[0], a.h[0], 0.38), lerp2(a.e[1], a.h[1], 0.38), 42 + g / 2, 16 + 11 * bf + g / 2, col, undefined, 0, fa); ell(c, o[0], o[1] + 2, 17 + 19 * bf + g / 2, 17 + 17 * bf + g / 2, col); if (!g && bf > 0.4) { c.save(); c.globalAlpha *= bf > 1 ? 1 : bf; c.lineCap = "round"; c.lineWidth = 6; c.strokeStyle = "#6f68b4"; c.beginPath(); c.ellipse(lerp2(o[0], a.e[0], 0.55), lerp2(o[1], a.e[1], 0.55) - up, 32, 6 + 20 * bf, an, Math.PI * 1.2, Math.PI * 1.75); c.stroke(); c.restore(); } };
+  const torso = (col: string, g: number) => { if (!bf) return; c.save(); c.translate(j.neck[0], j.neck[1]); c.rotate(p.lean); const w = 26 + 58 * bf; c.beginPath(); c.moveTo(-w * 0.55, -2); c.quadraticCurveTo(-w * 1.2, 6, -w, 52); c.quadraticCurveTo(-w * 0.7, 104, -30, 148); c.lineTo(30, 148); c.quadraticCurveTo(w * 0.7, 104, w, 52); c.quadraticCurveTo(w * 1.2, 6, w * 0.55, -2); c.closePath(); c.fillStyle = col; c.fill(); if (g) { c.lineWidth = g; c.strokeStyle = col; c.lineJoin = "round"; c.stroke(); } c.restore(); };
   const body = (col: string, g: number) => {
-    st([j.sh, j.aB.e, j.aB.h], LW * 0.84 + g, col);
+    muscle(j.aB, sB, g, col); torso(col, g);
+    st([sB, j.aB.e, j.aB.h], LW * 0.84 + g, col);
     for (const L of [j.B, j.F]) { const h = hx(L); st([[h, j.hy], [L.k[0] + h, L.k[1] + j.hy], [L.f[0] + h, L.f[1] + j.hy]], LW + g, col); }
     st([[0, j.hy], j.neck], LW * 1.25 + g, col); ell(c, j.aB.h[0], j.aB.h[1], 22 + g / 2, 22 + g / 2, col);
   };
   const shoes = (g: number, col?: string) => { for (const [L, q] of [[j.B, p.lB], [j.F, p.lF]] as const) { c.save(); c.translate(L.f[0] + hx(L), L.f[1] + j.hy); c.rotate(-(q[0] - q[1]) * 0.75); c.beginPath(); c.moveTo(-20, 14); c.lineTo(-20, -10); c.quadraticCurveTo(-2, -20, 16, -9); c.quadraticCurveTo(48, -4, 46, 14); c.closePath(); c.fillStyle = col ?? k.shoes ?? INK; c.fill(); c.lineWidth = 6 + g; c.strokeStyle = col ?? INK; c.lineJoin = "round"; c.stroke(); c.restore(); } };
-  const frontArm = (g: number, col: string) => { st([j.sh, j.aF.e, j.aF.h], LW * 0.84 + g, col); ell(c, j.aF.h[0], j.aF.h[1], 23 + g / 2, 23 + g / 2, col); };
+  const frontArm = (g: number, col: string) => { muscle(j.aF, sF, g, col); st([sF, j.aF.e, j.aF.h], LW * 0.84 + g, col); ell(c, j.aF.h[0], j.aF.h[1], 23 + g / 2, 23 + g / 2, col); };
   const dress = (g: number, col?: string) => {
     c.save(); c.translate(j.neck[0], j.neck[1]); c.rotate(p.lean); const sw = Math.sin(t * 3) * 5;
     c.beginPath(); c.moveTo(-30, 4); c.lineTo(30, 4); c.quadraticCurveTo(26, 60, 34, 84); c.quadraticCurveTo(66, 150, 82 + sw, 226); c.quadraticCurveTo(0, 250, -82 + sw, 226); c.quadraticCurveTo(-66, 150, -34, 84); c.quadraticCurveTo(-26, 60, -30, 4); c.closePath();
@@ -88,8 +94,10 @@ export const person = (c: C, x: number, y: number, s: number, dir: 1 | -1, p: Po
 
   c.save(); c.translate(x, y); c.scale(s * dir, s);
   const lift = 1 - Math.min(0.6, (p.air ?? 0) / 260);
+  if (!k.noShadow) {
   ell(c, 8, 6, 112 * lift, 18 * lift, "rgba(8,4,26,.45)");
   c.save(); c.transform(1, 0, dir * -0.35, -0.32, 0, 6); c.globalAlpha *= 0.18; body("#0a0824", 0); ell(c, j.head[0], j.head[1], R, R, "#0a0824"); c.restore();
+  }
   // cream sticker outline (as in the logo)
   const G = 14; body(line, G); shoes(G, line); if (mom) dress(G, line); if (k.shirt) shirt(G, line); frontArm(G, line);
   c.save(); c.translate(j.head[0], j.head[1]); c.rotate(j.ha); hair(G, line); ell(c, 0, 0, R + 12, R + 12, line); c.restore();
@@ -102,7 +110,8 @@ export const person = (c: C, x: number, y: number, s: number, dir: 1 | -1, p: Po
   ell(c, 0, 0, R, R, undefined, INK, 11);
   if (mom) ell(c, -84, 52, 9, 11, "#ffd23c", INK, 4);
   if (k.hat) { c.beginPath(); c.arc(0, -14, R, Math.PI * 1.06, Math.PI * 1.94); c.closePath(); c.fillStyle = k.hat; c.fill(); c.lineWidth = 9; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.roundRect(24, -54, 110, 20, 10); c.fill(); c.stroke(); }
-  face(c, m, k); c.restore();
+  face(c, m, k); k.onHead?.(c); c.restore();
+  if (bf || k.onChest) { c.save(); c.translate(j.neck[0], j.neck[1]); c.rotate(p.lean); if (bf > 0.3) { c.globalAlpha *= bf; c.strokeStyle = "#6f68b4"; c.lineCap = "round"; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 26); c.lineTo(0, 128); c.moveTo(-48, 44); c.quadraticCurveTo(-26, 66, -2, 52); c.moveTo(48, 44); c.quadraticCurveTo(26, 66, 2, 52); for (const y of [82, 106]) { c.moveTo(-22, y); c.lineTo(22, y); } c.stroke(); } c.globalAlpha = 1; k.onChest?.(c); c.restore(); }
   if (held) held(j.aF.h);
   if (k.shirt) { st([j.sh, j.aF.e], LW + 10, INK); st([j.sh, j.aF.e], LW - 2, k.shirt); }
   if (mom) { frontArm(0, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW + 12, INK); st([j.sh, [(j.sh[0] + j.aF.e[0]) / 2, (j.sh[1] + j.aF.e[1]) / 2]], LW, "#a86bff"); } else if (k.shirt) { st([j.aF.e, j.aF.h], LW * 0.84, INK); ell(c, j.aF.h[0], j.aF.h[1], 23, 23, INK); } else frontArm(0, INK);
